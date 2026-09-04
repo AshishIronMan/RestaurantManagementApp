@@ -1,7 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+use App\http\Controllers\MenuCategoryController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return Inertia::render('Home');
 });
+Route::get('/menu/categories',[MenuCategoryController::class,'index'])->name('menu.categories.index');
