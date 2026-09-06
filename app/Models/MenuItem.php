@@ -8,7 +8,7 @@ class MenuItem extends Model
 {
     use HasFctory, SoftDeletes;
     protected $fillable =[
-    
+
         'name',
         'slug',
         'description',
@@ -32,7 +32,7 @@ class MenuItem extends Model
     {
         return $this->belongsTo(MenuCategory::class,'menu_catefory_id');
     }
-    
+
 
         /**
      * Scope to retrieve available menu items.

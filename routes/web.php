@@ -8,3 +8,5 @@ Route::get('/', function () {
     return Inertia::render('Home');
 });
 Route::get('/menu/categories',[MenuCategoryController::class,'index'])->name('menu.categories.index');
+Route::post('/menu/categories',[MenuCategoryController::class,'store'])->name('menu.categories.store');
+Route::put('/menu/categories/{category}',[MenuCategoryController::class,'update'])->name('menu.categories.update');
