@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name',100);
             $table->string('slug',120)->uniique();
             $table->text('description')->nullable();
-            $table->is_boolean('is_active')->default(true)
+            $table->boolean('is_active')->default(true)
 ;           $table->timestamps();
             $table->softDeletes();
             $table->index('is_active');

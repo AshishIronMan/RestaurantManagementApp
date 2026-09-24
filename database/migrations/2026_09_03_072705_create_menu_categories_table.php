@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -11,11 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-Schema::create('menu_categories', function (Blueprint $table) {
+        Schema::create('menu_categories', function (Blueprint $table) {
             $table->id();
 
             $table->string('name', 100);
-            $table->string('slug', 120)->unique();
+            $table->string('slug', 120); // Removed ->unique() from here
 
             $table->text('description')->nullable();
 
@@ -27,8 +28,10 @@ Schema::create('menu_categories', function (Blueprint $table) {
 
             $table->index(['is_active', 'sort_order']);
         });
-    }
 
+        // Enforce uniqueness for 'slug' ONLY on active (non-soft-deleted) records
+        DB::statement('CREATE UNIQUE INDEX menu_categories_slug_unique ON menu_categories (slug) WHERE deleted_at IS NULL');
+    }
 
     /**
      * Reverse the migrations.
