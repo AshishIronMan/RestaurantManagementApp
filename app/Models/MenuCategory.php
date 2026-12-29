@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MenuCategory extends Model
 {
@@ -42,7 +43,7 @@ class MenuCategory extends Model
         return $query->orderBy('sort_order')->orderBy('name');
     }
 
-    public function MenuItems()
+    public function menuItems()
     {
         return $this->hasMany(MenuItem::class,'menu_category_id');
     }

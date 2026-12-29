@@ -1,7 +1,9 @@
-<script setup lang="ts">
-import { useForm, usePage } from '@inertiajs/vue3';
+<script  setup lang="ts">
+import { useForm, usePage, router } from '@inertiajs/vue3';
 import type { PageProps } from '@inertiajs/core';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
+
+import AppLayout from '@/Layouts/AppLayout.vue';
 
 import FormInput from '@/Components/Input.vue';
 import FormTextArea from '@/Components/Textarea.vue';
@@ -9,9 +11,9 @@ import FormCheckbox from '@/Components/Checkbox.vue';
 import FormButton from '@/Components/Button.vue';
 import Modal from '@/Components/Modal.vue';
 import Message from '@/Components/Message.vue';
+import SearchInput from '@/Components/SearchInput.vue';
 
-import { Pencil, Trash2 } from 'lucide-vue-next';
-
+import { Pencil, Trash2, Search, X } from 'lucide-vue-next';
 
 interface Category {
     id: number;
@@ -35,11 +37,17 @@ interface PaginatedCategories {
 const page = usePage<
     PageProps & {
         categories: PaginatedCategories;
+        filters: {
+            search: string | null;
+        };
         title:'',
         message:''
     }
 >();
 
+
+
+const search = ref(page.props.filters.search ?? '');
 const showAddModal = ref(false);
 const showEditModal = ref(false);
 const showDeleteModal = ref(false);
@@ -56,6 +64,10 @@ const form = useForm({
     sort_order: 0,
 });
 
+const showAddCategoryModal = () => {
+    form.reset();
+    showAddModal.value = true;
+};
 const closeModal = () => {
     showAddModal.value = false;
     showEditModal.value = false;
@@ -92,9 +104,33 @@ const showMessage = (title?: string,message?: string)=>{
     messageTitle.value = title ?? '';
     messageText.value = message ?? '';
 };
+
+let searchTimeout: ReturnType<typeof setTimeout> | undefined;
+
+watch(search, (value) => {
+    if (searchTimeout) {
+        clearTimeout(searchTimeout);
+    }
+
+    searchTimeout = setTimeout(() => {
+        router.get(
+            '/menu/categories',
+            { search: value },
+            {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            }
+        );
+    }, 300);
+});
 </script>
 
 <template>
+        <AppLayout>
+
+<SearchInput v-model="search" />
+
 <Message
 v-if="showMessages"
 :title="messageText" :message="messageTitle" @close="closeMessage"></Message>
@@ -119,7 +155,7 @@ v-if="showMessages"
     <FormButton
         variant="primary"
         type="button"
-        @click="showAddModal = true"
+        @click="showAddCategoryModal"
     >
         <span class="mr-1">+</span>
         Add Category
@@ -496,5 +532,6 @@ v-if="showMessages"
 
         </Modal>
 
+    </AppLayout>
 
 </template>

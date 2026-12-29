@@ -9,11 +9,27 @@ use Illuminate\Validation\Rule;
 
 class MenuCategoryController extends Controller
 {
-    public function index()
-    {
-        $category= MenuCategory::query()->ordered()->paginate(10);
-        return Inertia::render('Menu/Categories/Index',['categories'=>$category]);
-    }
+
+public function index(Request $request)
+{
+    $search = $request->input('search');
+
+    $category = MenuCategory::query()
+        ->when($search, function ($query, $search) {
+            $query->where('name', 'like', "%{$search}%");
+        })
+        ->ordered()
+        ->paginate(10)
+        ->withQueryString();
+
+    return Inertia::render('Menu/Categories/Index', [
+        'categories' => $category,
+        'filters' => [
+            'search' => $search,
+        ],
+    ]);
+}
+
      public function store(Request $request)
      {
         $category= $request->validate([
