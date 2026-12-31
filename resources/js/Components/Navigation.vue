@@ -30,6 +30,12 @@ const isMenuOpen = ref(true);
 
 // Navigation items.
 const navigationItems: NavigationItem[] = [
+
+    {
+        label: 'Restaurant',
+        href: '/restaurant',
+        icon: LayoutDashboard,
+    },
     {
         label: 'Dashboard',
         href: '/dashboard',

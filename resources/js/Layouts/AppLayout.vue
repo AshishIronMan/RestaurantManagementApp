@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Navigation from '@/Components/Navigation.vue';
-// import {useMessage} from '@/Composables/useMessage';
+import {useMessage} from '@/Composables/useMessage';
+const { showMessages, messageTitle, messageText, closeMessage } = useMessage();
 </script>
 
 <template>
@@ -22,6 +23,7 @@ import Navigation from '@/Components/Navigation.vue';
 
             <!-- Main Content -->
             <main class="flex-1 p-6">
+
                 <slot />
             </main>
 

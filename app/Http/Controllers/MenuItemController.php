@@ -5,6 +5,7 @@ use App\Models\MenuCategory;
 use Illuminate\Http\Request;
 use App\Http\Requests\ItemRequestHandler;
 use App\Services\ImageUploadService;
+use App\Services\SlugGenerator;
 use Inertia\Inertia;
 
 class MenuItemController extends Controller
@@ -41,7 +42,7 @@ class MenuItemController extends Controller
 
 
 
-    public function store(ItemRequestHandler $request, ImageUploadService $imageUploadService)
+    public function store(ItemRequestHandler $request, ImageUploadService $imageUploadService, SlugGenerator $slugGenerator)
     {
         $validated = $request->validated();
 
@@ -51,8 +52,35 @@ class MenuItemController extends Controller
         }
         unset($validated['image']);
 
+        //Generating slug from name
+        $slug= $slugGenerator->generate($validated['name'],MenuItem::class);
+        $validated['slug'] = $slug;
+
         MenuItem::create($validated);
 
         return redirect()->back()->with('success', 'Item created successfully.');
+    }
+
+    public function update(ItemRequestHandler $request, MenuItem $item, ImageUploadService $imageUploadService, SlugGenerator $slugGenerator)
+    {
+        $validated = $request->validated();
+
+        if ($request->hasFile('image')) {
+            // Delete the old image if it exists
+            if ($item->image_path) {
+                $imageUploadService->delete($item->image_path);
+            }
+            $validated['image_path'] = $imageUploadService
+                ->store($request->file('image'), 'menu-items');
+        }
+        unset($validated['image']);
+
+        //Generating slug from name
+        $slug= $slugGenerator->generate($validated['name'],MenuItem::class);
+        $validated['slug'] = $slug;
+
+        $item->update($validated);
+
+        return redirect()->back()->with('success', 'Item updated successfully.');
     }
 }

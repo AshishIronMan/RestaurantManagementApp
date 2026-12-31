@@ -377,8 +377,6 @@ v-if="showMessages"
                             </td>
                         </tr>
                     </tbody>
-
-
                 </table>
             </div>
         </div>

@@ -14,4 +14,10 @@ export default defineConfig({
         inertia(),
         tailwindcss(),
     ],
+    server: {
+        host: true,
+        hmr: {
+            host: '192.168.1.66',
+        },
+    },
 });
