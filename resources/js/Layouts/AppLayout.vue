@@ -1,7 +1,22 @@
 <script setup lang="ts">
+import { watch } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import Navigation from '@/Components/Navigation.vue';
-import {useMessage} from '@/Composables/useMessage';
-const { showMessages, messageTitle, messageText, closeMessage } = useMessage();
+import { useMessage } from '@/Composables/useMessage';
+import Message from '@/Components/Message.vue';
+
+const { showMessages, messageTitle, messageText, closeMessage, showMessage } = useMessage();
+const page = usePage();
+
+// Show Laravel flash messages (success/error) as toasts.
+watch(
+    () => page.props.flash,
+    (flash: any) => {
+        if (flash?.success) showMessage('Success', flash.success);
+        if (flash?.error) showMessage('Error', flash.error);
+    },
+    { deep: true }
+);
 </script>
 
 <template>
@@ -23,7 +38,12 @@ const { showMessages, messageTitle, messageText, closeMessage } = useMessage();
 
             <!-- Main Content -->
             <main class="flex-1 p-6">
-
+                <Message
+                    v-if="showMessages"
+                    :title="messageTitle"
+                    :message="messageText"
+                    @close="closeMessage"
+                />
                 <slot />
             </main>
 

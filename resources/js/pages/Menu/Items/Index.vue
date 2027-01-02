@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useForm, usePage } from '@inertiajs/vue3';
+import { useForm, usePage,router } from '@inertiajs/vue3';
 import type { PageProps } from '@inertiajs/core';
-import { ref } from 'vue';
+import { ref,watch } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import FormInput from '@/Components/Input.vue';
 import FormButton from '@/Components/Button.vue';
@@ -13,7 +13,6 @@ import Select from '@/Components/Select.vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import ImageUpload from '@/Components/Image.vue';
 import { Pencil, Trash2 } from 'lucide-vue-next';
-import Message from '@/Components/Message.vue';
 
 // Shape of a menu item as sent from Laravel.
 // Note: price arrives as a string because the column is decimal.
@@ -38,6 +37,8 @@ interface PaginatedMenuItems {
     data: MenuItem[];
     current_page: number;
     last_page: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
     per_page: number;
     total: number;
     from: number | null;
@@ -56,6 +57,7 @@ const pageProps = usePage<
         categories: { id: number; name: string }[];
         filters: {
             search: string | null;
+            category: number | null;
         };
     }
 >();
@@ -66,10 +68,46 @@ const search = ref(pageProps.props.filters.search ?? '');
 // Modal visibility, shared by add and edit modes.
 const showModal = ref(false);
 
-// TODO: confirm with the user, then send DELETE /menu/items/{id}.
+const itemToDelete = ref<MenuItem | null>(null);
+
+const selectedCategory = ref<number | string | null>(
+    pageProps.props.filters.category
+        ? Number(pageProps.props.filters.category)
+        : ''
+);const categoryOptions = ref([
+    { value: '', label: 'All Categories' },
+    ...pageProps.props.categories.map((category) => ({
+        value: category.id,
+        label: category.name,
+    })),
+]);
+
+
 const deleteItem = (item: MenuItem) => {
-    console.log(item);
+    itemToDelete.value = item;
 };
+
+
+const confirmDeleteItem = (item: MenuItem | null) => {
+    if (!item) return;
+
+    // Send DELETE request to the server.
+    const form = useForm();
+    form.delete(`/menu/items/${item.id}`, {
+        onSuccess: () => {
+            useMessage().showMessage('Success', 'Menu item deleted successfully!');
+            itemToDelete.value = null;
+        },
+        onError: () => {
+            useMessage().showMessage('Error', 'Failed to delete menu item.');
+        },
+    });
+};
+
+
+
+
+
 
 
 
@@ -137,6 +175,19 @@ const editItem = (item: MenuItem) => {
     form.image = null;
     form.clearErrors();
 };
+let searchTimeout: ReturnType<typeof setTimeout> | undefined;
+
+
+const applyFilters = () => {
+    router.get('/menu/items',
+        { search: search.value, category: selectedCategory.value },
+        { preserveState: true, preserveScroll: true, replace: true });
+};
+watch(selectedCategory, applyFilters);
+watch(search, () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(applyFilters, 300);
+});
 
 
 /**
@@ -153,30 +204,30 @@ const submit = () => {
                 form.reset();
             },
         });
-    } else {
-        form.put(`/menu/items/${editingItemId.value}`, {
+    }
+    else {
+    // POST with _method spoofing: PHP does not parse
+    // multipart file uploads sent with a real PUT request.
+        form.transform((data) => ({ ...data, _method: 'put' }))
+        .post(`/menu/items/${editingItemId.value}`, {
             onSuccess: () => {
                 useMessage().showMessage('Success', 'Menu item updated successfully!');
                 closeModal();
                 form.reset();
             },
         });
-    }
+}
 };
 </script>
 
 <template>
-    <!-- <Message
-v-if="useMessage().showMessage"
-:messageTitle="useMessage().messageTitle" :messageText="useMessage().messageText" @close="useMessage().closeMessage"></Message> -->
+
 
 
     <AppLayout>
-        <!-- Search filters the table by item name. -->
-        <SearchInput v-model="search" />
 
-        <!-- Items card: header, table and pagination live together. -->
-        <div class="mt-8 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <!-- Items card: header, toolbar, table and pagination live together. -->
+        <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <!-- Card header with the Add Item action. -->
             <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
                 <div>
@@ -186,8 +237,19 @@ v-if="useMessage().showMessage"
                     </p>
                 </div>
                 <FormButton variant="primary" type="button" @click="showForm(false, true)">
+                <span class="mr-1">+</span>
                     Add Item
                 </FormButton>
+            </div>
+
+            <!-- Toolbar: search + category filter. -->
+            <div class="flex flex-col gap-3 border-b border-gray-200 px-6 py-4 sm:flex-row sm:items-center">
+                <SearchInput v-model="search" placeholder="Search menu items..." class="sm:w-80" />
+                <Select
+                    v-model="selectedCategory"
+                    :options="categoryOptions"
+                    class="w-full sm:w-56"
+                />
             </div>
 
             <!-- Items table. -->
@@ -260,7 +322,45 @@ v-if="useMessage().showMessage"
                     </tbody>
                 </table>
             </div>
+
+                      <div
+                v-if="pageProps.props.menuItems.last_page > 1"
+                class="flex items-center justify-between border-t border-gray-200 px-6 py-4"
+            >
+                <div class="text-sm text-gray-500">
+                    Page
+                    <span class="font-medium text-gray-900">
+                        {{ pageProps.props.menuItems.current_page }}
+                    </span>
+                    of
+                    <span class="font-medium text-gray-900">
+                        {{ pageProps.props.menuItems.last_page }}
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <a
+                        v-if="pageProps.props.menuItems.prev_page_url"
+                        :href="pageProps.props.menuItems.prev_page_url"
+                        class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    >
+                        ← Previous
+                    </a>
+
+                    <a
+                        v-if="pageProps.props.menuItems.next_page_url"
+                        :href="pageProps.props.menuItems.next_page_url"
+                        class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    >
+                        Next →
+                    </a>
+                </div>
+            </div>
         </div>
+
+
+
+
 
         <!-- One modal serves both add and edit; title follows the mode. -->
         <Modal
@@ -328,7 +428,29 @@ v-if="useMessage().showMessage"
                         {{ updateItem ? 'Update' : 'Submit' }}
                     </FormButton>
                 </div>
+
+
             </form>
+        </Modal>
+
+        <Modal
+            :show="itemToDelete !== null"
+            title="Confirm Deletion"
+            @close="itemToDelete = null"
+        >
+            <p class="mb-4 text-sm text-gray-600">
+                Are you sure you want to delete the menu item
+                <span class="font-semibold">{{ itemToDelete?.name }}</span>?
+                This action cannot be undone.
+            </p>
+            <div class="flex justify-end gap-3">
+                <FormButton variant="secondary" type="button" @click="itemToDelete = null">
+                    Cancel
+                </FormButton>
+                <FormButton variant="danger" type="button" @click="confirmDeleteItem(itemToDelete)">
+                    Delete
+                </FormButton>
+            </div>
         </Modal>
     </AppLayout>
 </template>

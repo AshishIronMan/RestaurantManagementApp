@@ -47,6 +47,7 @@ const page = usePage<
 
 
 
+
 const search = ref(page.props.filters.search ?? '');
 const showAddModal = ref(false);
 const showEditModal = ref(false);
@@ -124,16 +125,14 @@ watch(search, (value) => {
         );
     }, 300);
 });
+
+
 </script>
 
 <template>
         <AppLayout>
 
 <SearchInput v-model="search" />
-
-<Message
-v-if="showMessages"
-:title="messageText" :message="messageTitle" @close="closeMessage"></Message>
 
     <div>
 
@@ -425,7 +424,6 @@ v-if="showMessages"
                 @submit.prevent="
                     form.post('/menu/categories', {
                         onSuccess: () => {
-                            showMessage('','Category Successfully Created')
                             form.reset();
                             closeModal();
                         },

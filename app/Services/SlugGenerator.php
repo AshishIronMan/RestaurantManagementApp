@@ -18,7 +18,7 @@ class SlugGenerator
         $slug = $base;
         $counter = 2;
 
-        while ($modelClass::where('slug', $slug)->exists()) {
+        while ($modelClass::withTrashed()->where('slug', $slug)->exists()) {
             $slug = "{$base}-{$counter}";
             $counter++;
         }

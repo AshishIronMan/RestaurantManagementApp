@@ -24,6 +24,9 @@ class MenuItemController extends Controller
             ->when($search, function ($query, $search) {
                 $query->where('name', 'ILIKE', "%{$search}%");
             })
+            ->when($request->input('category'), function ($query, $categoryId) {
+                $query->where('menu_category_id', $categoryId);
+            })
             ->ordered()
             ->paginate(10)
             ->withQueryString();
@@ -36,6 +39,7 @@ class MenuItemController extends Controller
             'categories' => $category,
             'filters' => [
                 'search' => $search,
+                'category' => $request->input('category'),
             ],
         ]);
     }
@@ -75,12 +79,24 @@ class MenuItemController extends Controller
         }
         unset($validated['image']);
 
-        //Generating slug from name
-        $slug= $slugGenerator->generate($validated['name'],MenuItem::class);
-        $validated['slug'] = $slug;
+        // Regenerate slug only when the name actually changes,
+        // otherwise the item would collide with its own slug.
+        if ($validated['name'] !== $item->name) {
+            $validated['slug'] = $slugGenerator->generate($validated['name'], MenuItem::class);
+        }
 
         $item->update($validated);
 
         return redirect()->back()->with('success', 'Item updated successfully.');
+    }
+
+    public function destroy(MenuItem $item, ImageUploadService $imageUploadService)
+    {
+        // Delete the associated image if it exists
+        if($item->image_path){
+            $imageUploadService->delete($item->image_path);
+        }
+        $item->delete();
+        return redirect()->back()->with('success', 'Item deleted successfully.');
     }
 }

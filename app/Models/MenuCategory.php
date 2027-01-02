@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MenuCategory extends Model
@@ -17,6 +18,7 @@ class MenuCategory extends Model
         'description',
         'is_active',
         'sort_order',
+        'restaurant_id'
     ];
 
     protected function casts(): array
@@ -46,5 +48,10 @@ class MenuCategory extends Model
     public function menuItems()
     {
         return $this->hasMany(MenuItem::class,'menu_category_id');
+    }
+
+    public function restaurant(): BelongsTo
+    {
+        return $this->belongsTo(Restaurant::class);
     }
 }

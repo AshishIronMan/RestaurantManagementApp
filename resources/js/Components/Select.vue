@@ -15,16 +15,16 @@ defineEmits<{
 </script>
 
 <template>
-    <div class="mb-5">
-        <label class="block text-sm font-medium text-gray-700">
+    <div :class="{ 'mb-5': label }">
+        <label v-if="label" class="block text-sm font-medium text-gray-700">
             {{ label }}
         </label>
 
-        <div class="relative mt-2">
+        <div class="relative" :class="{ 'mt-2': label }">
             <select
                 :value="modelValue ?? ''"
-                @change="$emit('update:modelValue', Number(($event.target as HTMLSelectElement).value))"
-                class="block w-full appearance-none rounded-lg border bg-white px-3 py-2.5 pr-10 text-sm shadow-sm outline-none transition hover:border-gray-400"
+                @change="$emit('update:modelValue', ($event.target as HTMLSelectElement).value === '' ? '' : Number(($event.target as HTMLSelectElement).value))"
+                class="block w-full appearance-none rounded-xl border bg-white px-3 py-3 pr-10 text-sm shadow-sm outline-none transition hover:border-gray-400"
                 :class="[
                     error
                         ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'

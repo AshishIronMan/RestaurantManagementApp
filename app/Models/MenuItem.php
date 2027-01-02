@@ -22,7 +22,8 @@ class MenuItem extends Model
         'is_available',
         'is_taxable',
         'sort_order',
-        'image_path'
+        'image_path',
+        'restaurant_id'
     ];
 
     // Automatically convert database values into PHP types.
@@ -56,5 +57,10 @@ class MenuItem extends Model
     {
         return $query->orderBy('sort_order')
                      ->orderBy('name');
+    }
+
+    public function restaurant(): BelongsTo
+    {
+        return $this->belongsTo(Restaurant::class);
     }
 }

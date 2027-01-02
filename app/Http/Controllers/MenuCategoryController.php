@@ -69,15 +69,15 @@ public function index(Request $request)
         return redirect()->back()->with('success','Category updated successfully');
      }
 
-    public function destroy(MenuCategory $category)
-    {
-        if ($category->items()->exists()) {
-            return redirect()->back()
-                ->with('error', 'Category has menu items. Move or delete them first.');
-        }
-
-        $category->delete();
-
-        return redirect()->back()->with('success', 'Category deleted successfully.');
+public function destroy(MenuCategory $category)
+{
+    if ($category->menuItems()->exists()) {
+        return redirect()->back()
+            ->with('error', 'Category has menu items. Move or delete them first.');
     }
+
+    $category->delete();
+
+    return redirect()->back()->with('success', 'Category deleted successfully.');
+}
 }

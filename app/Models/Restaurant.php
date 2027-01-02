@@ -3,18 +3,21 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Restaurant extends Model
 {
+    use SoftDeletes;
     protected $fillable = [
         'name',
-        'address',
-        'phone_number',
+        'slug',
         'email',
-        'website',
-        'description',
+        'phone',
+        'address',
+        'timezone',
+        'currency',
+        'tax_rate',
         'logo_path',
-        'banner_path',
         'is_active'
     ];
 
@@ -24,6 +27,10 @@ class Restaurant extends Model
     }
     public function menuItems()
     {
-        return $this->hasMany(menuItem::class);
+        return $this->hasMany(MenuItem::class);
+    }
+    public function users()
+    {
+        return $this->hasMany(User::class);
     }
 }
